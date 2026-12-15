@@ -366,6 +366,7 @@
     game.player.phase = 'empty';
     guest.leaving = true;
     guest.leaveT = 0;
+    game.cheerUntil = game.overlayT + 1.15;
     floater(game, '+$' + tip, guest.x, GFE.layout.backF - 0.22, '#2f9e32');
     var nogPop = aboveHost(game);
     floater(game, 'PROPER NOG!', nogPop.x, nogPop.y, '#f07ab0');

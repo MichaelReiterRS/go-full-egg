@@ -149,11 +149,30 @@
   }
 
   function drawHost(ctx, x, y, h, opt) {
-    GFE.art.drawHost(ctx, x, y, h, opt);
+    opt = opt || {};
+    var onHead = opt.chicken !== false;
+    var name = 'host_idle';
+    if (!onHead) name = 'host_nochicken';
+    else if (opt.cheer) name = 'host_cheer';
+    else if (opt.moving) name = (Math.floor((opt.walk || 0) / 1.7) % 2 === 0) ? 'host_walk' : 'host_idle';
+    var bob = opt.moving ? Math.sin((opt.walk || 0) * 2) * Math.min(3, h * 0.015) : 0;
+    GFE.drawSpriteFeet(ctx, name, x, y + bob, h * 1.22, (opt.facing || 1) < 0);
   }
 
   function drawChicken(ctx, x, y, size, opt) {
-    GFE.art.drawChicken(ctx, x, y, size, opt);
+    opt = opt || {};
+    if (opt.sit) return;
+    var img = GFE.sprites && GFE.sprites.chicken_fly;
+    var idle = GFE.sprites && GFE.sprites.host_idle;
+    if (!img || !idle || !img.complete || !idle.naturalHeight || !img.naturalWidth) return;
+    var dh = Math.max(36, size * 1.45);
+    var dw = dh * (img.naturalWidth / img.naturalHeight);
+    ctx.save();
+    ctx.translate(x, y + Math.sin((opt.rot || 0) * 6) * 2);
+    ctx.rotate((opt.rot || 0) * 0.35);
+    if ((opt.facing || 1) < 0) ctx.scale(-1, 1);
+    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
   }
 
   function drawPerson(ctx, x, y, h, look, bob) {
@@ -385,32 +404,22 @@
 
     var p = game.player;
     var feet = L.toPx(p.x, L.frontF);
-    var lean = game.chicken.mode === 'head' ? Math.sin(t * 14) * (game.wobble / 100) * 0.2 : 0;
     drawHost(ctx, feet.x, feet.y, L.charH, {
       facing: p.facing,
       walk: p.walk,
-      phase: p.phase,
-      lean: lean,
-      sweat: game.wobble > 68 && game.chicken.mode === 'head'
+      moving: Math.abs(p.vx) > 0.03,
+      cheer: !!(game.cheerUntil && game.overlayT < game.cheerUntil),
+      chicken: game.chicken.mode === 'head'
     });
 
-    var chickenSize = Math.max(34, L.charH * 0.46);
-    if (game.chicken.mode === 'head') {
-      var rot = Math.sin(t * 16) * (game.wobble / 100) * 0.35;
-      drawChicken(ctx, feet.x + Math.sin(lean) * 4, feet.y - L.charH * GFE.art.HAIR_TOP, chickenSize, {
-        sit: true,
-        rot: rot,
-        facing: p.facing,
-        flap: game.chicken.flap
-      });
-    } else {
+    if (game.chicken.mode !== 'head') {
       var cp = L.toPx(game.chicken.x, game.chicken.y);
       var airborne = game.chicken.mode === 'flying' || game.chicken.mode === 'return';
+      var chickenSize = Math.max(34, L.charH * 0.46);
       drawChicken(ctx, cp.x, cp.y, chickenSize, {
-        sit: !airborne,
-        rot: airborne ? Math.sin(t * 14) * 0.2 : 0,
-        facing: game.chicken.mode === 'return' ? 1 : (game.chicken.toX > game.player.x ? 1 : -1),
-        flap: airborne ? 1 : 0
+        sit: false,
+        rot: airborne ? Math.sin(t * 14) * 0.45 : Math.sin(t * 5) * 0.12,
+        facing: game.chicken.mode === 'return' ? 1 : (game.chicken.toX > game.player.x ? 1 : -1)
       });
     }
 
@@ -682,13 +691,9 @@
     drawHost(ctx, hostX, hostY, hostH, {
       facing: 1,
       walk: t * 2,
-      phase: 'ready',
-      lean: Math.sin(t * 2) * 0.02
-    });
-    drawChicken(ctx, hostX, hostY - hostH * GFE.art.HAIR_TOP, hostH * 0.48, {
-      sit: true,
-      rot: Math.sin(t * 2.4) * 0.05,
-      facing: 1
+      moving: false,
+      cheer: false,
+      chicken: true
     });
 
     if (!short) {

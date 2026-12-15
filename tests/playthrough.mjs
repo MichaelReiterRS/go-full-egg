@@ -169,7 +169,11 @@ try {
   await page.goto(base, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => window.GFE && window.GFE.game && window.GFE.game.screen === 'title');
-  await page.waitForTimeout(250);
+  await page.waitForFunction(() => {
+    var s = window.GFE.sprites;
+    return s && s.host_idle.complete && s.host_idle.naturalWidth > 0 && s.chicken_fly.complete && s.host_nochicken.complete;
+  });
+  await page.waitForTimeout(200);
   assertFit(await bounds(page), 'desktop title');
   await shot(page, 'desktop-start.png');
 
