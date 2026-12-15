@@ -58,7 +58,8 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 
   if (document.fonts && document.fonts.load) {
-    document.fonts.load('42px "Permanent Marker"').catch(function () {});
+    document.fonts.load('42px "Luckiest Guy"').catch(function () {});
+    document.fonts.load('32px Pacifico').catch(function () {});
     document.fonts.load('24px "Patrick Hand"').catch(function () {});
   }
 

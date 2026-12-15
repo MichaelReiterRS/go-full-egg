@@ -136,6 +136,14 @@
     if (GFE.updateLayout && GFE.view) GFE.updateLayout(GFE.view.w, GFE.view.h);
   }
 
+  function aboveHost(game) {
+    var y = GFE.layout.headF() - 0.2;
+    if (y < 0.05) y = 0.05;
+    var x = game.player.x + 0.14;
+    if (x > 0.88) x = game.player.x - 0.14;
+    return { x: x, y: y };
+  }
+
   function floater(game, text, x, y, color) {
     game.floaters.push({
       text: text,
@@ -254,7 +262,8 @@
     egg.resolved = true;
     game.player.phase = 'egg';
     game.stats.caught += 1;
-    floater(game, 'GOT IT!', game.player.x, GFE.layout.headF(), '#67c23a');
+    var got = aboveHost(game);
+    floater(game, 'GOT IT!', got.x, got.y, '#6fcf5a');
   }
 
   function smashEgg(game, egg) {
@@ -305,7 +314,8 @@
     game.wobble = 100;
     game.stats.flyoffs += 1;
     burstFeathers(game, c.fromX, c.fromY);
-    floater(game, 'BAIL!', game.player.x, GFE.layout.headF() - 0.04, '#ff4d93');
+    var bail = aboveHost(game);
+    floater(game, 'BAIL!', bail.x, bail.y, '#f07ab0');
     GFE.audio.flap();
   }
 
@@ -323,7 +333,8 @@
     game.chicken.mode = 'head';
     game.wobble = 18;
     game.chicken.flap = 0.6;
-    floater(game, 'BACK ON!', game.player.x, GFE.layout.headF(), '#67c23a');
+    var backOn = aboveHost(game);
+    floater(game, 'BACK ON!', backOn.x, backOn.y, '#6fcf5a');
   }
 
   function nearestGuest(game, x, radius) {
@@ -356,7 +367,8 @@
     guest.leaving = true;
     guest.leaveT = 0;
     floater(game, '+$' + tip, guest.x, GFE.layout.backF - 0.22, '#2f9e32');
-    floater(game, 'PROPER NOG!', game.player.x, GFE.layout.headF(), '#ff4d93');
+    var nogPop = aboveHost(game);
+    floater(game, 'PROPER NOG!', nogPop.x, nogPop.y, '#f07ab0');
     GFE.audio.ding();
     if (cfg.features.frenzyMeter) GFE.systems.frenzy.onServe(game);
   }
@@ -370,7 +382,8 @@
     }
     if (p.phase === 'egg') {
       p.phase = 'cracked';
-      floater(game, 'CRACK!', p.x, GFE.layout.handF(), '#ffd84a');
+      var crackAt = aboveHost(game);
+      floater(game, 'CRACK!', crackAt.x, crackAt.y, '#ffe14a');
       GFE.audio.crack();
       return;
     }
@@ -401,15 +414,17 @@
       }
     }
     if (c.mode === 'perched') {
-      floater(game, 'GET CLOSER!', p.x, GFE.layout.headF(), '#ff4d93');
+      var closer = aboveHost(game);
+      floater(game, 'GET CLOSER!', closer.x, closer.y, '#f07ab0');
       return;
     }
     if (c.mode !== 'head') return;
-    if (p.phase === 'empty') floater(game, 'NEED AN EGG', p.x, GFE.layout.headF(), '#1c1a17');
+    var hintAt = aboveHost(game);
+    if (p.phase === 'empty') floater(game, 'NEED AN EGG', hintAt.x, hintAt.y, '#1c1a17');
     else if (p.phase === 'cracked') {
-      floater(game, Math.abs(p.x - cfg.rumX) < cfg.STATION_RADIUS ? 'MILK FIRST!' : 'TO THE MILK!', p.x, GFE.layout.headF(), '#ff4d93');
-    } else if (p.phase === 'milked') floater(game, 'TO THE RUM!', p.x, GFE.layout.headF(), '#c47a2b');
-    else if (p.phase === 'ready') floater(game, 'TO THE COUNTER!', p.x, GFE.layout.headF(), '#67c23a');
+      floater(game, Math.abs(p.x - cfg.rumX) < cfg.STATION_RADIUS ? 'MILK FIRST!' : 'TO THE MILK!', hintAt.x, hintAt.y, '#f07ab0');
+    } else if (p.phase === 'milked') floater(game, 'TO THE RUM!', hintAt.x, hintAt.y, '#c47a2b');
+    else if (p.phase === 'ready') floater(game, 'TO THE COUNTER!', hintAt.x, hintAt.y, '#6fcf5a');
   }
 
   function spawnGuest(game) {
@@ -493,7 +508,8 @@
         if (Math.abs(game.dancers[i].x - p.x) < w.bumpRadius) {
           game.wobble += w.bumpSpike;
           game.bumpCd = w.bumpCooldown;
-          floater(game, 'HEY!', p.x, GFE.layout.headF(), '#ff4d93');
+          var hey = aboveHost(game);
+          floater(game, 'HEY!', hey.x, hey.y, '#f07ab0');
           GFE.audio.bump();
           break;
         }

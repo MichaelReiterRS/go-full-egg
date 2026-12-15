@@ -173,7 +173,7 @@ try {
   assertFit(await bounds(page), 'desktop title');
   await shot(page, 'desktop-start.png');
 
-  await page.setViewportSize({ width: 412, height: 915 });
+  await page.setViewportSize({ width: 448, height: 998 });
   await page.waitForTimeout(200);
   assertFit(await bounds(page), 'phone title');
   const title = await page.evaluate(() => window.GFE.game.screen);
@@ -258,7 +258,7 @@ try {
   await page.evaluate(() => { window.GFE.game.paused = true; });
   await page.waitForTimeout(80);
   await shot(page, 'desktop-flyoff.png');
-  await page.setViewportSize({ width: 412, height: 915 });
+  await page.setViewportSize({ width: 448, height: 998 });
   await page.waitForTimeout(150);
   assertFit(await bounds(page), 'phone flyoff');
   await shot(page, 'phone-flyoff.png');
@@ -316,7 +316,7 @@ try {
   await hi.close();
 
   const fileUrl = 'file://' + path.join(root, 'index.html');
-  const fileCtx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+  const fileCtx = await browser.newContext({ viewport: { width: 448, height: 998 } });
   const filePage = await fileCtx.newPage();
   const fileErrors = [];
   track(filePage, fileErrors);

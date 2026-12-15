@@ -1,7 +1,9 @@
 'use strict';
 (function (GFE) {
   var INK = '#1c1a17';
-  var PAPER = '#f6f1e3';
+  var PAPER = '#f4f8fc';
+  var PINK = '#f07ab0';
+  var GREEN = '#6fcf5a';
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -27,9 +29,11 @@
   function markerText(ctx, text, x, y, opt) {
     opt = opt || {};
     var size = opt.size || 28;
-    var fontName = opt.display
-      ? '"Permanent Marker", "Patrick Hand", cursive'
-      : '"Patrick Hand", "Comic Sans MS", "Segoe Print", cursive';
+    var fontName = opt.script
+      ? '"Pacifico", "Patrick Hand", cursive'
+      : (opt.display
+        ? '"Luckiest Guy", "Patrick Hand", cursive'
+        : '"Patrick Hand", "Comic Sans MS", cursive');
     ctx.save();
     ctx.translate(x, y);
     if (opt.rot) ctx.rotate(opt.rot);
@@ -38,7 +42,7 @@
     ctx.textBaseline = opt.baseline || 'middle';
     ctx.lineJoin = 'round';
     ctx.miterLimit = 2;
-    var lw = Math.max(2, size * (opt.display ? 0.075 : 0.09));
+    var lw = Math.max(opt.script ? 1.5 : 2, size * (opt.script ? 0.045 : opt.display ? 0.07 : 0.085));
     if (opt.stroke !== false) {
       ctx.lineWidth = lw;
       ctx.strokeStyle = opt.ink || INK;
@@ -51,7 +55,7 @@
 
   function fitSize(ctx, text, maxW, size, display) {
     var fontName = display
-      ? '"Permanent Marker", "Patrick Hand", cursive'
+      ? '"Luckiest Guy", "Patrick Hand", cursive'
       : '"Patrick Hand", "Comic Sans MS", cursive';
     var s = size;
     while (s > 11) {
@@ -64,7 +68,7 @@
 
   function markerWord(ctx, letters, x, y, size) {
     ctx.save();
-    ctx.font = '400 ' + size + 'px "Permanent Marker", "Patrick Hand", cursive';
+    ctx.font = '400 ' + size + 'px "Luckiest Guy", "Patrick Hand", cursive';
     var gap = size * 0.05;
     var widths = [];
     var total = 0;
@@ -90,7 +94,7 @@
   function paper(ctx, w, h) {
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(120, 168, 210, 0.55)';
+    ctx.strokeStyle = 'rgba(120, 176, 214, 0.72)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     var gap = h < 500 ? 22 : 28;
@@ -127,47 +131,7 @@
   }
 
   function drawCup(ctx, x, y, s, phase) {
-    var lw = Math.max(1.5, s * 0.08);
-    ctx.beginPath();
-    ctx.moveTo(x - s * 0.42, y - s * 0.55);
-    ctx.lineTo(x + s * 0.42, y - s * 0.55);
-    ctx.lineTo(x + s * 0.3, y + s * 0.5);
-    ctx.lineTo(x - s * 0.3, y + s * 0.5);
-    ctx.closePath();
-    paint(ctx, '#f3d7a4', lw);
-    if (phase === 'cracked' || phase === 'milked' || phase === 'ready') {
-      ctx.beginPath();
-      ctx.moveTo(x - s * 0.34, y - s * 0.18);
-      ctx.lineTo(x + s * 0.34, y - s * 0.18);
-      ctx.lineTo(x + s * 0.28, y + s * 0.38);
-      ctx.lineTo(x - s * 0.28, y + s * 0.38);
-      ctx.closePath();
-      var fill = phase === 'cracked' ? '#ffe14a' : (phase === 'milked' ? '#f7f1c8' : '#e7c27a');
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-    if (phase === 'ready') {
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = lw;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = lw;
-    ctx.beginPath();
-    ctx.moveTo(x + s * 0.02, y - s * 0.55);
-    ctx.lineTo(x + s * 0.08, y - s * 1.35);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x + s * 0.08, y - s * 1.35);
-    ctx.lineTo(x + s * 0.72, y - s * 0.95);
-    ctx.lineTo(x + s * 0.08, y - s * 0.78);
-    ctx.closePath();
-    paint(ctx, '#b15cff', lw);
-    }
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-    ctx.lineWidth = Math.max(1, lw * 0.6);
-    ctx.beginPath();
-    ctx.moveTo(x - s * 0.18, y - s * 0.3);
-    ctx.lineTo(x - s * 0.12, y + s * 0.2);
-    ctx.stroke();
+    GFE.art.drawCup(ctx, x, y, s, phase);
   }
 
   function drawEggShape(ctx, x, y, s, rot) {
@@ -185,209 +149,11 @@
   }
 
   function drawHost(ctx, x, y, h, opt) {
-    var facing = opt.facing || 1;
-    var lw = Math.max(2, h * 0.018);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(facing, 1);
-    ctx.rotate(opt.lean || 0);
-    var bob = Math.sin(opt.walk || 0) * h * 0.02;
-    ctx.translate(0, bob);
-    ctx.fillStyle = 'rgba(40, 30, 20, 0.13)';
-    ctx.beginPath();
-    ctx.ellipse(0, 4, h * 0.18, h * 0.035, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    var swing = Math.sin(opt.walk || 0);
-    function leg(side, ang) {
-      ctx.save();
-      ctx.translate(side * h * 0.06, -h * 0.34);
-      ctx.rotate(ang);
-      roundRect(ctx, -h * 0.045, 0, h * 0.09, h * 0.3, h * 0.03);
-      paint(ctx, '#3a5fad', lw);
-      roundRect(ctx, -h * 0.055, h * 0.26, h * 0.13, h * 0.07, h * 0.02);
-      paint(ctx, '#e23b3b', lw);
-      ctx.fillStyle = '#fff';
-      roundRect(ctx, -h * 0.055, h * 0.29, h * 0.13, h * 0.018, 1);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.ellipse(-h * 0.01, h * 0.3, h * 0.03, h * 0.012, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-    leg(-1, swing * 0.45);
-    leg(1, -swing * 0.45);
-
-    roundRect(ctx, -h * 0.13, -h * 0.6, h * 0.26, h * 0.3, h * 0.06);
-    paint(ctx, '#2f6bff', lw);
-    ctx.strokeStyle = '#1d4ed8';
-    ctx.lineWidth = lw * 0.8;
-    ctx.beginPath();
-    ctx.moveTo(0, -h * 0.56);
-    ctx.lineTo(0, -h * 0.34);
-    ctx.stroke();
-
-    ctx.save();
-    ctx.translate(h * 0.13, -h * 0.52);
-    ctx.rotate(0.35 + swing * 0.08);
-    roundRect(ctx, -h * 0.035, 0, h * 0.07, h * 0.16, h * 0.03);
-    paint(ctx, '#ffc39a', lw);
-    ctx.restore();
-    if (opt.phase === 'egg') drawEggShape(ctx, h * 0.28, -h * 0.42, h * 0.2, 0.2);
-    else drawCup(ctx, h * 0.3, -h * 0.34, h * 0.28, opt.phase || 'empty');
-
-    ctx.save();
-    ctx.translate(-h * 0.12, -h * 0.54);
-    ctx.rotate(-0.8 + Math.sin((opt.walk || 0) + 1) * 0.1);
-    roundRect(ctx, -h * 0.03, 0, h * 0.06, h * 0.16, h * 0.03);
-    paint(ctx, '#ffc39a', lw);
-    ctx.restore();
-
-    var hy = -h * 0.74;
-    var hr = h * 0.16;
-    var spikes = [-1.15, -0.72, -0.28, 0.16, 0.58, 1.02, 1.4];
-    for (var i = 0; i < spikes.length; i++) {
-      var bx = spikes[i] * hr * 0.72;
-      var by = hy - hr * 0.72;
-      var tipY = by - hr * (0.95 + (i % 2) * 0.38);
-      var tipX = bx + (i - 3) * hr * 0.06;
-      ctx.beginPath();
-      ctx.moveTo(bx - hr * 0.22, by);
-      ctx.lineTo(tipX, tipY);
-      ctx.lineTo(bx + hr * 0.22, by + hr * 0.08);
-      ctx.closePath();
-      paint(ctx, '#ffd23a', lw);
-    }
-
-    ctx.beginPath();
-    ctx.arc(0, hy, hr, 0, Math.PI * 2);
-    paint(ctx, '#ffc39a', lw);
-    ctx.fillStyle = '#ff9eb8';
-    ctx.beginPath();
-    ctx.ellipse(-hr * 0.55, hy + hr * 0.25, hr * 0.16, hr * 0.1, 0, 0, Math.PI * 2);
-    ctx.ellipse(hr * 0.55, hy + hr * 0.25, hr * 0.16, hr * 0.1, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    function eye(ex) {
-      ctx.beginPath();
-      ctx.ellipse(ex, hy - hr * 0.08, hr * 0.34, hr * 0.4, 0, 0, Math.PI * 2);
-      paint(ctx, '#fff', lw * 0.8);
-      ctx.beginPath();
-      ctx.arc(ex, hy, hr * 0.18, 0, Math.PI * 2);
-      ctx.fillStyle = '#3dce55';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(ex, hy + hr * 0.02, hr * 0.09, 0, Math.PI * 2);
-      ctx.fillStyle = INK;
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(ex - hr * 0.06, hy - hr * 0.08, hr * 0.05, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    eye(-hr * 0.38);
-    eye(hr * 0.38);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = lw * 0.7;
-    ctx.beginPath();
-    ctx.moveTo(-hr * 0.62, hy - hr * 0.55);
-    ctx.quadraticCurveTo(-hr * 0.38, hy - hr * 0.75, -hr * 0.12, hy - hr * 0.5);
-    ctx.moveTo(hr * 0.62, hy - hr * 0.55);
-    ctx.quadraticCurveTo(hr * 0.38, hy - hr * 0.75, hr * 0.12, hy - hr * 0.5);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.ellipse(0, hy + hr * 0.42, hr * 0.55, hr * 0.38, 0, 0.15, Math.PI - 0.15);
-    ctx.fillStyle = '#2a1a1a';
-    ctx.fill();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = lw * 0.7;
-    ctx.stroke();
-    ctx.fillStyle = '#fff';
-    for (var t = -2; t <= 2; t++) {
-      roundRect(ctx, t * hr * 0.16 - hr * 0.06, hy + hr * 0.28, hr * 0.12, hr * 0.14, 1);
-      ctx.fill();
-    }
-    if (opt.sweat) {
-      ctx.beginPath();
-      ctx.ellipse(hr * 0.95, hy - hr * 0.1, hr * 0.1, hr * 0.16, 0.4, 0, Math.PI * 2);
-      paint(ctx, '#8fd4ff', lw * 0.6);
-    }
-    ctx.restore();
+    GFE.art.drawHost(ctx, x, y, h, opt);
   }
 
   function drawChicken(ctx, x, y, size, opt) {
-    var sit = opt.sit;
-    var lw = Math.max(1.5, size * 0.06);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(opt.rot || 0);
-    if (opt.facing) ctx.scale(opt.facing, 1);
-    var bodyY = sit ? -size * 0.55 : 0;
-    var flap = opt.flap || 0;
-    if (!sit) {
-      ctx.strokeStyle = '#e28a2a';
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.moveTo(-size * 0.1, size * 0.35);
-      ctx.lineTo(-size * 0.2, size * 0.62);
-      ctx.moveTo(size * 0.12, size * 0.35);
-      ctx.lineTo(size * 0.22, size * 0.62);
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.ellipse(-size * 0.15, bodyY + size * 0.05, size * 0.55, size * 0.38, -0.2, 0, Math.PI * 2);
-    paint(ctx, '#f4e2c4', lw);
-    ctx.save();
-    ctx.translate(size * 0.05, bodyY);
-    ctx.rotate(-0.6 - flap * 0.8);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, size * 0.28, size * 0.16, 0, 0, Math.PI * 2);
-    paint(ctx, '#a56a3a', lw);
-    ctx.restore();
-    ctx.beginPath();
-    ctx.ellipse(size * 0.28, bodyY - size * 0.28, size * 0.28, size * 0.26, 0.2, 0, Math.PI * 2);
-    paint(ctx, '#f7ead4', lw);
-    ctx.fillStyle = '#e23b3b';
-    ctx.beginPath();
-    ctx.moveTo(size * 0.18, bodyY - size * 0.5);
-    ctx.quadraticCurveTo(size * 0.28, bodyY - size * 0.78, size * 0.38, bodyY - size * 0.5);
-    ctx.quadraticCurveTo(size * 0.48, bodyY - size * 0.7, size * 0.55, bodyY - size * 0.42);
-    ctx.quadraticCurveTo(size * 0.4, bodyY - size * 0.4, size * 0.18, bodyY - size * 0.5);
-    ctx.fill();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = lw * 0.7;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(size * 0.5, bodyY - size * 0.28);
-    ctx.lineTo(size * 0.78, bodyY - size * 0.18);
-    ctx.lineTo(size * 0.5, bodyY - size * 0.12);
-    ctx.closePath();
-    paint(ctx, '#f0b429', lw);
-    ctx.beginPath();
-    ctx.arc(size * 0.34, bodyY - size * 0.34, size * 0.07, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(size * 0.36, bodyY - size * 0.34, size * 0.035, 0, Math.PI * 2);
-    ctx.fillStyle = INK;
-    ctx.fill();
-    ctx.fillStyle = '#e23b3b';
-    ctx.beginPath();
-    ctx.ellipse(size * 0.42, bodyY - size * 0.16, size * 0.06, size * 0.09, 0.5, 0, Math.PI * 2);
-    ctx.fill();
-    if (sit) {
-      ctx.strokeStyle = '#e28a2a';
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.moveTo(-size * 0.05, bodyY + size * 0.28);
-      ctx.lineTo(-size * 0.12, -size * 0.02);
-      ctx.moveTo(size * 0.16, bodyY + size * 0.3);
-      ctx.lineTo(size * 0.22, -size * 0.02);
-      ctx.stroke();
-    }
-    ctx.restore();
+    GFE.art.drawChicken(ctx, x, y, size, opt);
   }
 
   function drawPerson(ctx, x, y, h, look, bob) {
@@ -438,44 +204,7 @@
   }
 
   function drawSpeakers(ctx, x, floorY, s, pulse) {
-    var lw = Math.max(1.5, s * 0.035);
-    var pop = 1 + pulse * 0.06;
-    ctx.save();
-    ctx.translate(x, floorY);
-    ctx.scale(pop, pop);
-    function cab(cx, cy, w, h) {
-      roundRect(ctx, cx, cy, w, h, s * 0.04);
-      paint(ctx, '#4b4f55', lw);
-    }
-    cab(-s * 0.72, -s * 0.7, s * 0.38, s * 0.7);
-    cab(-s * 0.22, -s * 0.86, s * 0.44, s * 0.86);
-    cab(s * 0.34, -s * 0.7, s * 0.38, s * 0.7);
-    function cone(cx, cy, r) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      paint(ctx, '#2b2e33', lw);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.35, 0, Math.PI * 2);
-      ctx.fillStyle = '#111';
-      ctx.fill();
-    }
-    cone(-s * 0.53, -s * 0.38, s * 0.12);
-    cone(s * 0.53, -s * 0.38, s * 0.12);
-    cone(0, -s * 0.48, s * 0.14);
-    ctx.fillStyle = '#9aa0a6';
-    for (var i = 0; i < 3; i++) {
-      roundRect(ctx, -s * 0.08, -s * 0.28 + i * s * 0.08, s * 0.16, s * 0.045, 2);
-      ctx.fill();
-    }
-    if (pulse > 0.2) {
-      markerText(ctx, pulse > 0.65 ? '♪' : '♫', s * 0.2, -s * 0.95, {
-        size: s * 0.22,
-        color: '#67c23a',
-        display: true,
-        rot: -0.2
-      });
-    }
-    ctx.restore();
+    GFE.art.drawSpeakers(ctx, x, floorY, s, pulse);
   }
 
   function drawCarton(ctx, x, y, s, label, hot) {
@@ -536,14 +265,14 @@
     var sign = L.toPx(0.5, 0.2);
     roundRect(ctx, sign.x - Math.min(110, scene.w * 0.22), sign.y - 18, Math.min(220, scene.w * 0.44), 36, 6);
     paint(ctx, '#e7c27a', 2);
-    markerText(ctx, "RUSTY'S", sign.x, sign.y, {
-      size: fitSize(ctx, "RUSTY'S", Math.min(200, scene.w * 0.4), Math.min(28, scene.w * 0.05), true),
-      color: '#e23b3b',
-      display: true
+    markerText(ctx, "Rusty's", sign.x, sign.y, {
+      size: fitSize(ctx, "Rusty's", Math.min(200, scene.w * 0.4), Math.min(30, scene.w * 0.055), false),
+      color: '#e2b000',
+      script: true
     });
 
-    var speakerAnchor = L.toPx(0.12, Math.max(0.34, L.backF - 0.28));
-    drawSpeakers(ctx, speakerAnchor.x, speakerAnchor.y, Math.min(L.charH * 0.62, scene.w * 0.11), game.pulse || 0);
+    var speakerAnchor = L.toPx(0.065, L.backF);
+    drawSpeakers(ctx, speakerAnchor.x, speakerAnchor.y, Math.min(L.charH * 0.72, scene.w * 0.072), game.pulse || 0);
 
     var milkHot = game.player.phase === 'cracked';
     var rumHot = game.player.phase === 'milked';
@@ -665,10 +394,10 @@
       sweat: game.wobble > 68 && game.chicken.mode === 'head'
     });
 
-    var chickenSize = Math.max(28, L.charH * 0.34);
+    var chickenSize = Math.max(34, L.charH * 0.46);
     if (game.chicken.mode === 'head') {
-      var rot = Math.sin(t * 16) * (game.wobble / 100) * 0.75;
-      drawChicken(ctx, feet.x + Math.sin(lean) * 6, feet.y - L.charH * 1.02, chickenSize, {
+      var rot = Math.sin(t * 16) * (game.wobble / 100) * 0.35;
+      drawChicken(ctx, feet.x + Math.sin(lean) * 4, feet.y - L.charH * GFE.art.HAIR_TOP, chickenSize, {
         sit: true,
         rot: rot,
         facing: p.facing,
@@ -676,11 +405,12 @@
       });
     } else {
       var cp = L.toPx(game.chicken.x, game.chicken.y);
+      var airborne = game.chicken.mode === 'flying' || game.chicken.mode === 'return';
       drawChicken(ctx, cp.x, cp.y, chickenSize, {
-        sit: false,
-        rot: Math.sin(t * 10) * 0.2,
+        sit: !airborne,
+        rot: airborne ? Math.sin(t * 14) * 0.2 : 0,
         facing: game.chicken.mode === 'return' ? 1 : (game.chicken.toX > game.player.x ? 1 : -1),
-        flap: 0.8
+        flap: airborne ? 1 : 0
       });
     }
 
@@ -779,11 +509,10 @@
     var left = 62;
     var top = L.safe.top + 8;
     var right = L.buttons.mute.x - 8;
-    var titleSize = fitSize(ctx, 'GO FULL EGG!', L.portrait ? 180 : 240, L.portrait ? 22 : 26, true);
+    var titleSize = fitSize(ctx, 'GO FULL EGG!', L.portrait ? 200 : 260, L.portrait ? 22 : 26, false);
     markerText(ctx, 'GO FULL EGG!', left, top + 14, {
       size: titleSize,
-      color: '#67c23a',
-      display: true,
+      color: GREEN,
       align: 'left',
       rot: -0.04
     });
@@ -899,84 +628,105 @@
     var t = game.overlayT;
     var portrait = L.portrait;
     var short = L.short;
-    var cx = portrait ? w * 0.5 : w * 0.36;
-    markerText(ctx, 'GO FULL EGG!', cx, portrait ? 78 : 70, {
-      size: fitSize(ctx, 'GO FULL EGG!', w * 0.8, portrait ? 34 : 42, true),
-      color: '#67c23a',
-      display: true,
-      rot: -0.06
+    var start = L.buttons.start;
+    var cx = portrait ? w * 0.46 : w * 0.34;
+    var top = (L.safe.top || 0) + (portrait ? 54 : 36);
+
+    markerText(ctx, 'GO FULL EGG!', portrait ? 70 : 86, top + 8, {
+      size: fitSize(ctx, 'GO FULL EGG!', portrait ? w * 0.55 : 280, portrait ? 26 : 32, false),
+      color: GREEN,
+      align: 'left',
+      rot: -0.12
     });
-    var nogSize = fitSize(ctx, 'NOG', w * 0.7, portrait ? 78 : (short ? 64 : 92), true);
-    markerWord(ctx, [['N', '#ff4d93'], ['O', '#67c23a'], ['G', '#ff4d93']], cx, portrait ? 150 : (short ? 120 : 150), nogSize);
+    if (!portrait) {
+      markerText(ctx, 'WE GOT RUM!', w * 0.62, top + 6, {
+        size: 26,
+        color: GREEN,
+        rot: 0.08
+      });
+    }
+
+    var nogSize = fitSize(ctx, 'NOG', portrait ? w * 0.78 : w * 0.42, portrait ? 86 : (short ? 60 : 100), true);
+    var nogY = top + (portrait ? 78 : 78);
+    markerWord(ctx, [['N', PINK], ['O', GREEN], ['G', PINK]], cx, nogY, nogSize);
     var nightSize = nogSize * 0.72;
+    var nightY = nogY + nogSize * 0.78;
     markerWord(ctx, [
-      ['N', '#67c23a'], ['I', '#ff4d93'], ['G', '#67c23a'], ['H', '#ff4d93'], ['T', '#67c23a']
-    ], cx, (portrait ? 150 : (short ? 120 : 150)) + nogSize * 0.78, nightSize);
-    var rustyY = (portrait ? 150 : (short ? 120 : 150)) + nogSize * 0.78 + nightSize * 0.85;
+      ['N', GREEN], ['I', PINK], ['G', GREEN], ['H', PINK], ['T', GREEN]
+    ], cx, nightY, nightSize);
+    var rustyY = nightY + nightSize * 0.72;
     markerText(ctx, "@ Rusty's", cx, rustyY, {
-      size: fitSize(ctx, "@ Rusty's", w * 0.7, portrait ? 32 : 36, true),
+      size: fitSize(ctx, "@ Rusty's", portrait ? w * 0.7 : 360, portrait ? 34 : 40, false),
       color: '#e2b000',
-      display: true,
-      rot: -0.03
+      script: true,
+      rot: -0.04
     });
 
     if (!short) {
-      var lines = [
-        'Catch the egg. Crack it. Milk. Rum. Serve.',
-        'Guests want a proper nog before they walk.',
-        'Move wild or shove a dancer and the chicken bails.'
-      ];
-      var ly = rustyY + (portrait ? 36 : 32);
-      for (var i = 0; i < lines.length; i++) {
-        markerText(ctx, lines[i], portrait ? w * 0.5 : 70, ly + i * 22, {
-          size: fitSize(ctx, lines[i], (portrait ? w * 0.9 : w * 0.48), 16, false),
-          color: INK,
-          align: portrait ? 'center' : 'left'
-        });
-      }
-      if (portrait) {
-        markerText(ctx, 'WE GOT RUM!', 64, h * 0.5, { size: 18, color: '#67c23a', display: true, rot: -0.1, align: 'left' });
-        markerText(ctx, 'YES! PROPER NOG!', 64, h * 0.55, { size: 16, color: '#ff4d93', display: true, rot: 0.04, align: 'left' });
-      } else {
-        markerText(ctx, 'WE GOT RUM!', 90, h * 0.58, { size: 22, color: '#67c23a', display: true, rot: -0.1 });
-        markerText(ctx, 'YES! PROPER NOG!', w * 0.32, h * 0.72, { size: 18, color: '#ff4d93', display: true, rot: 0.06 });
-        markerText(ctx, 'AN ENTIRE EGG IN EVERY CUP!', w * 0.3, h * 0.8, {
-          size: fitSize(ctx, 'AN ENTIRE EGG IN EVERY CUP!', w * 0.4, 16, false),
-          color: '#7a5cff',
-          rot: -0.03
-        });
-      }
+      markerText(ctx, 'LIKE, AN ENTIRE EGG IN EVERY CUP!', cx, rustyY + (portrait ? 28 : 32), {
+        size: fitSize(ctx, 'LIKE, AN ENTIRE EGG IN EVERY CUP!', portrait ? w * 0.7 : 380, portrait ? 13 : 16, false),
+        color: PINK,
+        rot: -0.02
+      });
     }
 
-    var hostH = portrait ? Math.min(210, h * 0.26) : Math.min(250, h * 0.42);
-    var hostX = portrait ? w * 0.68 : w * 0.78;
-    var hostY = portrait ? h * 0.72 : h * 0.7;
+    var hostH = portrait ? Math.min(260, h * 0.3) : Math.min(270, h * 0.48);
+    var hostX = portrait ? w * 0.72 : w * 0.8;
+    var hostY = portrait ? h * 0.64 : h * 0.7;
     if (short) {
-      hostH = Math.min(140, h * 0.4);
-      hostX = w * 0.84;
-      hostY = h * 0.62;
+      hostH = Math.min(150, h * 0.46);
+      hostX = w * 0.86;
+      hostY = h * 0.58;
     }
+    if (start && hostY > start.y - 8) hostY = start.y - 8;
     drawHost(ctx, hostX, hostY, hostH, {
       facing: 1,
       walk: t * 2,
       phase: 'ready',
-      lean: Math.sin(t * 2) * 0.03
+      lean: Math.sin(t * 2) * 0.02
     });
-    drawChicken(ctx, hostX, hostY - hostH * 1.02, hostH * 0.34, {
+    drawChicken(ctx, hostX, hostY - hostH * GFE.art.HAIR_TOP, hostH * 0.48, {
       sit: true,
-      rot: Math.sin(t * 3) * 0.08,
-      facing: 1,
-      flap: (Math.sin(t * 4) > 0.6 ? 0.6 : 0)
+      rot: Math.sin(t * 2.4) * 0.05,
+      facing: 1
     });
+
     if (!short) {
-      drawSpeakers(ctx, portrait ? w * 0.22 : 120, portrait ? h * 0.78 : h * 0.78, portrait ? 70 : 90, 0.4 + Math.sin(t * 6) * 0.2);
+      var spX = portrait ? w * 0.24 : 150;
+      var spY = start ? start.y - 8 : h * 0.84;
+      drawSpeakers(ctx, spX, spY, portrait ? 78 : 100, 0.35 + Math.sin(t * 6) * 0.25);
+      markerText(ctx, 'YES!', portrait ? 68 : 78, spY - (portrait ? 118 : 150), {
+        size: portrait ? 22 : 28,
+        color: GREEN,
+        align: 'left',
+        rot: -0.08
+      });
+      markerText(ctx, 'PROPER NOG!', portrait ? 68 : 78, spY - (portrait ? 92 : 118), {
+        size: portrait ? 18 : 24,
+        color: GREEN,
+        align: 'left',
+        rot: -0.04
+      });
+      if (!portrait) {
+        markerText(ctx, 'REAL MILK', w * 0.58, h * 0.62, { size: 18, color: GREEN, rot: 0.06 });
+        markerText(ctx, 'REAL EGG', w * 0.6, h * 0.68, { size: 18, color: GREEN, rot: 0.04 });
+      } else {
+        markerText(ctx, 'WE GOT RUM!', w * 0.3, rustyY + 56, { size: 16, color: GREEN, rot: -0.08 });
+        markerText(ctx, 'REAL MILK', w * 0.42, h * 0.5, { size: 15, color: GREEN, rot: 0.08 });
+        markerText(ctx, 'REAL EGG', w * 0.44, h * 0.54, { size: 15, color: GREEN, rot: 0.05 });
+      }
     }
 
-    var start = L.buttons.start;
+    if (start && !portrait && !short) {
+      var how = 'Catch the egg, crack it, add milk and rum, serve.';
+      markerText(ctx, how, start.x + start.w / 2, start.y - 18, {
+        size: fitSize(ctx, how, start.w, 15, false),
+        color: INK
+      });
+    }
     if (start) {
-      var bob = Math.sin(t * 5) * 2;
       ctx.save();
-      ctx.translate(0, bob);
+      ctx.translate(0, Math.sin(t * 5) * 2);
       drawButton(ctx, start, 'START THE NIGHT', '#ffd84a', null);
       ctx.restore();
     }

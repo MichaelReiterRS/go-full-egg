@@ -1,3 +1,11 @@
+Luckiest Guy
+Copyright 2010 The Luckiest Guy Project Authors.
+Licensed under the SIL Open Font License, Version 1.1. See OFL.txt.
+
+Pacifico
+Copyright 2011 The Pacifico Project Authors.
+Licensed under the SIL Open Font License, Version 1.1. See OFL.txt.
+
 Permanent Marker
 Copyright (c) 2010 by Font Diner, Inc. All rights reserved.
 Licensed under the SIL Open Font License, Version 1.1. See OFL.txt.
