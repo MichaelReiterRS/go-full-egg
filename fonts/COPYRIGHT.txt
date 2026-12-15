@@ -1,0 +1,11 @@
+Permanent Marker
+Copyright (c) 2010 by Font Diner, Inc. All rights reserved.
+Licensed under the SIL Open Font License, Version 1.1. See OFL.txt.
+
+Patrick Hand
+Copyright (c) 2012, Patrick Wagesreiter, with Reserved Font Name "Patrick Hand".
+Licensed under the SIL Open Font License, Version 1.1. See OFL.txt.
+https://scripts.sil.org/OFL
+
+These font files are vendored so the game can open from disk or from a static host
+with no runtime CDN request.
