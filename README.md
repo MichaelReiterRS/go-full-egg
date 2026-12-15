@@ -8,7 +8,7 @@ Open `index.html` in a browser, or serve the folder statically. No build step an
 python3 -m http.server 8080
 ```
 
-Playable build: https://michaelreiterrs.github.io/go-full-egg/
+The repo root is ready for GitHub Pages (`index.html` on `main`, with `.nojekyll`). The address will be https://michaelreiterrs.github.io/go-full-egg/ after Pages is switched on: Settings → Pages → Deploy from a branch → `main` and `/ (root)`.
 
 ## How to play
 
